@@ -1,0 +1,366 @@
+{
+  "uid": "mlops-agent",
+  "title": "ИИ-агент",
+  "tags": [
+    "MLOps",
+    "agent"
+  ],
+  "schemaVersion": 40,
+  "version": 1,
+  "editable": false,
+  "refresh": "5s",
+  "timezone": "browser",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "description": "Обращения к агенту, ошибки, время ответа и использование инструментов. Тексты вопросов и ответов не записываются.",
+  "links": [
+    {
+      "type": "link",
+      "title": "Конвейер",
+      "url": "/d/mlops-pipeline",
+      "targetBlank": false
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "HTTP-обращения к агенту",
+      "description": "Сумма накопленных HTTP-счётчиков API, включая ошибки. Счётчик каждого экземпляра сбрасывается при его перезапуске; это не число внутренних LLM-вызовов.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "pipeline-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "Нет данных",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "pipeline-prometheus"
+          },
+          "expr": "sum(mlops_api_requests_total{method=\"POST\",route=\"/api/v1/agent/chat\"})",
+          "legendFormat": "",
+          "editorMode": "code",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Неуспешные обращения",
+      "description": "Накопленные ответы HTTP 4xx/5xx: ошибки входных данных, занятость агента, недоступность модели и таймауты. При недоступной телеметрии отображается «Нет данных».",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "pipeline-prometheus"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "Нет данных",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "pipeline-prometheus"
+          },
+          "expr": "sum(mlops_api_requests_total{method=\"POST\",route=\"/api/v1/agent/chat\",status_code=~\"4..|5..\"}) or (0 * sum(mlops_api_requests_total{method=\"POST\",route=\"/api/v1/agent/chat\"}))",
+          "legendFormat": "",
+          "editorMode": "code",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Среднее время успешного ответа",
+      "description": "HTTP 200 за выбранный временной интервал. Включает работу модели и инструментов. Для расчёта нужны точки гистограммы; отсутствие измерений не выдаётся за нулевую задержку.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "pipeline-prometheus"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 2,
+          "noValue": "Нет данных",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "pipeline-prometheus"
+          },
+          "expr": "sum(increase(mlops_api_request_duration_seconds_sum{method=\"POST\",route=\"/api/v1/agent/chat\",status_code=\"200\"}[$__range])) / (sum(increase(mlops_api_request_duration_seconds_count{method=\"POST\",route=\"/api/v1/agent/chat\",status_code=\"200\"}[$__range])) > 0)",
+          "legendFormat": "",
+          "editorMode": "code",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Обращения в минуту",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "pipeline-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "pipeline-prometheus"
+          },
+          "expr": "sum(rate(mlops_api_requests_total{method=\"POST\",route=\"/api/v1/agent/chat\"}[$__rate_interval])) * 60",
+          "legendFormat": "Все обращения",
+          "editorMode": "code",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "pipeline-prometheus"
+          },
+          "expr": "sum(rate(mlops_api_requests_total{method=\"POST\",route=\"/api/v1/agent/chat\",status_code=~\"4..|5..\"}[$__rate_interval])) * 60 or (0 * sum(rate(mlops_api_requests_total{method=\"POST\",route=\"/api/v1/agent/chat\"}[$__rate_interval])))",
+          "legendFormat": "Ошибки",
+          "editorMode": "code",
+          "instant": false,
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "Какие инструменты использует агент",
+      "description": "Число вызовов инструментов за выбранный период из событий Loki. Повторный вызов может вернуть ранее полученный результат, поэтому это не счётчик уникальных созданных задач.",
+      "datasource": {
+        "type": "loki",
+        "uid": "pipeline-loki"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "tool": 0,
+              "Value #A": 1
+            },
+            "renameByName": {
+              "tool": "Инструмент",
+              "Value #A": "Вызовы",
+              "Value": "Вызовы"
+            }
+          }
+        }
+      ],
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "pipeline-loki"
+          },
+          "expr": "sum by (tool) (count_over_time({service=\"api\"} | json | event=\"agent.tool_completed\" | __error__=\"\" [$__range]))",
+          "legendFormat": "{{tool}}",
+          "editorMode": "code",
+          "queryType": "instant"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "logs",
+      "title": "Последние события агента",
+      "description": "Завершённые ответы, ошибки и вызовы инструментов. Раскройте событие: trace_id открывает Tempo и путь операции. Тексты запросов, ответов и API-ключи в журнал не передаются.",
+      "datasource": {
+        "type": "loki",
+        "uid": "pipeline-loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 24,
+        "h": 9
+      },
+      "options": {
+        "enableLogDetails": true,
+        "showLabels": false,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": false
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "pipeline-loki"
+          },
+          "expr": "{service=\"api\"} | json | event=~\"agent[.](tool_completed|completed|failed)\" | __error__=\"\"",
+          "legendFormat": "",
+          "editorMode": "code",
+          "queryType": "range"
+        }
+      ]
+    }
+  ]
+}

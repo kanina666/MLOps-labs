@@ -94,6 +94,7 @@ def create_app() -> FastAPI:
     app = FastAPI(title="MLOps Labs", lifespan=lifespan)
     app.state.health_checks = []
     app.state.broker = None
+    app.state.agent_lock = asyncio.Lock()
 
     @app.middleware("http")
     async def log_request(

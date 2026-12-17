@@ -922,5 +922,13 @@
         }
       ]
     }
+  ],
+  "links": [
+    {
+      "type": "link",
+      "title": "ИИ-агент",
+      "url": "/d/mlops-agent",
+      "targetBlank": false
+    }
   ]
 }

@@ -54,6 +54,8 @@ class JsonFormatter(logging.Formatter):
             "source_rate",
             "window_source_rate",
             "line_number",
+            "tool",
+            "outcome",
         ):
             if hasattr(record, field):
                 payload[field] = getattr(record, field)
