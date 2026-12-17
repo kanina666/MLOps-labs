@@ -2,6 +2,7 @@ services:
   alloy:
     image: grafana/alloy:${ALLOY_VERSION:-v1.10.2}
     profiles: [logs, observability]
+    restart: unless-stopped
     command: [run, --storage.path=/var/lib/alloy, /etc/alloy/config.alloy]
     environment:
       OBS_PROJECT: ${COMPOSE_PROJECT_NAME}
@@ -15,6 +16,7 @@ services:
   loki:
     image: grafana/loki:${LOKI_VERSION:-3.5.3}
     profiles: [logs, observability]
+    restart: unless-stopped
     command: [-config.file=/etc/loki/config.yaml]
     volumes:
       - ./loki.yaml:/etc/loki/config.yaml:ro
@@ -30,6 +32,7 @@ services:
   otel-collector:
     image: otel/opentelemetry-collector:${OTEL_COLLECTOR_VERSION:-0.133.0}
     profiles: [traces, metrics, observability]
+    restart: unless-stopped
     command: [--config=/etc/otelcol/config.yaml]
     environment:
       GOMEMLIMIT: 82MiB
@@ -43,6 +46,7 @@ services:
   tempo:
     image: grafana/tempo:${TEMPO_VERSION:-2.8.2}
     profiles: [traces, observability]
+    restart: unless-stopped
     command: [-config.file=/etc/tempo/config.yaml]
     environment:
       GOMEMLIMIT: 290MiB
@@ -60,6 +64,7 @@ services:
   prometheus:
     image: prom/prometheus:${PROMETHEUS_VERSION:-v3.5.0}
     profiles: [metrics, observability]
+    restart: unless-stopped
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
@@ -87,6 +92,7 @@ services:
   grafana:
     image: grafana/grafana:${GRAFANA_VERSION:-12.1.1}
     profiles: [observability]
+    restart: unless-stopped
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-local-grafana}
       GF_DATABASE_WAL: 'true'

@@ -3,7 +3,7 @@ from importlib.metadata import PackageNotFoundError, version
 from math import ceil
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -21,6 +21,16 @@ class Settings(BaseSettings):
 
     mlflow_tracking_uri: str = "http://localhost:5000"
     model_uri: str = "models:/m5_sales_model@champion"
+
+    agent_enabled: bool = False
+    agent_base_url: str = "http://localhost:11434/v1"
+    agent_model: str = "qwen3:4b-instruct-2507-q4_K_M"
+    agent_api_key: SecretStr = SecretStr("")
+    agent_timeout_seconds: float = Field(default=360, gt=0, le=600)
+    agent_max_rounds: int = Field(default=4, ge=1, le=6)
+    agent_prometheus_url: str = "http://prometheus:9090"
+    agent_loki_url: str = "http://loki:3100"
+    agent_worker_url: str = "http://worker:8000"
 
     rabbitmq_url: str = "amqp://guest:guest@localhost:5672/"
     rabbitmq_queue: str = "mlops.tasks"
